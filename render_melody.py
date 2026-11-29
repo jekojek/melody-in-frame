@@ -7,7 +7,8 @@ No (Prelude Pass tokenId) when the wallet is registered.
 
 Design follows the live site's own card (symphony-opus.pages.dev):
 dark navy #0a1128, card #111c42, gold #d4af37 / #f0d47a, muted
-#a9b4d8, the card's exact title, intro and Melody-No wording. The
+#a9b4d8, the card's title and Melody-No wording, and an intro whose
+disclaimer sentence quotes the FAQ verbatim. The
 notes are drawn on a real treble staff at their true pitches, with
 correct stems, ledger lines and rhythm flags (half-beat notes flagged
 as eighth notes), the note name and beat length under each note, so
@@ -40,6 +41,7 @@ STAFF = (86, 102, 176)   # brighter than --line so the staff stays legible
 
 DEJAVU = "/usr/share/fonts/truetype/dejavu"
 LIB = "/usr/share/fonts/truetype/liberation"
+NOTO = "/usr/share/fonts/truetype/noto"
 
 
 def font(path, size):
@@ -50,6 +52,7 @@ SERIF_B = lambda s: font(os.path.join(DEJAVU, "DejaVuSerif-Bold.ttf"), s)
 SANS = lambda s: font(os.path.join(DEJAVU, "DejaVuSans.ttf"), s)
 SANS_B = lambda s: font(os.path.join(DEJAVU, "DejaVuSans-Bold.ttf"), s)
 SERIF_I = lambda s: font(os.path.join(LIB, "LiberationSerif-Italic.ttf"), s)
+MUSIC = lambda s: font(os.path.join(NOTO, "NotoMusic-Regular.ttf"), s)
 
 # Diatonic step of a pitch: C=0 .. B=6 within the octave.
 DIATONIC = {"C": 0, "D": 1, "E": 2, "F": 3, "G": 4, "A": 5, "B": 6}
@@ -128,17 +131,20 @@ def main():
     # --- title ---
     centered(d, "Your Melody", SERIF_B(64), cx, 146, GOLD2)
 
-    # --- intro (the site's exact wording) ---
-    intro = ("Every wallet address carries its own melody — an 8-note phrase "
-             "derived from the address itself, following a public recipe "
-             "anyone can recompute (see the FAQ). It is an identity, "
-             "not an asset: it grants no claim, bonus or value.")
-    lines = wrap(d, intro, SANS(21), 820)
+    # --- intro: the lead paraphrases the FAQ; the disclaimer sentence
+    # is quoted verbatim from the FAQ ("What is Your Melody?"). ---
+    intro = ("Every wallet address carries its own melody, an 8-note phrase "
+             "derived from the address itself by a public recipe "
+             "(see the FAQ). It is an identity and experience feature only: "
+             "it carries no claim, no bonus, no allocation and no monetary value.")
+    # The faithful disclaimer sentence is long, so the intro is set at
+    # 20 pt to hold the 3-line limit at the same 820 px width.
+    lines = wrap(d, intro, SANS(20), 820)
     if len(lines) > 3:
         raise ValueError(f"intro needs {len(lines)} lines, max 3")
     y = 228
     for line in lines:
-        centered(d, line, SANS(21), cx, y, MUTED)
+        centered(d, line, SANS(20), cx, y, MUTED)
         y += 30
 
     # --- divider ---
@@ -169,9 +175,11 @@ def main():
     d.line([(staff_right - 10, staff_top), (staff_right - 10, staff_top + 4 * spacing)],
            fill=STAFF, width=5)
 
-    # A music-note mark at the left of the staff. (The DejaVu treble-clef
-    # glyph U+1D11E renders as a missing-glyph box, so it is not used.)
-    d.text((92, staff_top - 42), "♪", font=SANS_B(96), fill=GOLD)
+    # A real treble clef (U+1D11E) from Noto Music at the left of the
+    # staff. Measured at size 80, the G spiral's centre sits ~22 px
+    # right and ~89 px below the draw origin, so drawing at (102, 459)
+    # centres the spiral on the G4 line (y=548).
+    d.text((102, 459), "\U0001d11e", font=MUSIC(80), fill=GOLD)
 
     # step -> y: E4 (step 30) sits on the bottom line.
     bottom_line_y = staff_top + 4 * spacing

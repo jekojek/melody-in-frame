@@ -42,8 +42,10 @@ PreludeRegistry `0xeA2FC84d8B87cB8CbCd27bda65761625BB7dB678` on
 image honestly shows the site's own unregistered state —
 "Melody No. —" with "Your Melody number is assigned when you
 register for Prelude." Once the wallet registers, the number goes
-into `melody.json` (`melody_no`) and the image is re-rendered;
-nothing else changes.
+into `melody.json` (`melody_no`) and the image is re-rendered.
+If Prelude registration uses this same wallet, only the Melody No.
+needs updating. If the wallet changes, recompute the melody and
+regenerate the card.
 
 ## Run it
 
@@ -56,7 +58,7 @@ node main.ts               # copies entry.png to $MAKEFUN_OUTPUT_DIR/entry.png
 arguments. It copies the finished `entry.png` and verifies the copy
 byte-for-byte, so the grader's two runs are identical.
 
-Gate check: `entry.png` is a whole PNG, 1024×1024, 72,545 bytes —
+Gate check: `entry.png` is a whole PNG, 1024×1024, 75,175 bytes —
 under the 1 MiB cap.
 
 ---
